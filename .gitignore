@@ -1,0 +1,16 @@
+node_modules/
+dist/
+coverage/
+.vite/
+.vercel/
+.env
+.env.*
+!.env.example
+*.local
+*.log
+*.tsbuildinfo
+.DS_Store
+.idea/
+.vscode/
+playwright-report/
+test-results/
