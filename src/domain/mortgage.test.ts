@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { dorchester } from '../data/dorchester'
 import { highestFittingRate, MAX_RATE_BPS, paymentCents, principalCents } from './mortgage'
 
-const loan = principalCents(dorchester.medianCents, 2000)
+const price = 80_000_000
+const loan = principalCents(price, 2000)
 
 describe('30-year principal and interest', () => {
   it('finances 80% of the historical median', () => {
@@ -44,7 +44,7 @@ describe('30-year principal and interest', () => {
   it('a larger down payment never increases monthly cost', () => {
     let previous = Infinity
     for (let percent = 0; percent < 100; percent++) {
-      const amount = principalCents(dorchester.medianCents, percent * 100)
+      const amount = principalCents(price, percent * 100)
       const payment = paymentCents(amount, 700)
       expect(payment).toBeLessThanOrEqual(previous)
       previous = payment
