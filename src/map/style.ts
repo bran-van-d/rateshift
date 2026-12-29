@@ -1,6 +1,6 @@
 import type { FeatureCollection } from 'geojson'
 import type { StyleSpecification } from 'maplibre-gl'
-import { colors } from '../domain/explore'
+import { comparisonColors } from '../domain/explore'
 
 export const fitPadding = 19
 export const bounds: [[number, number], [number, number]] = [
@@ -16,20 +16,20 @@ export function bostonStyle(districts: FeatureCollection): StyleSpecification {
       areas: { type: 'geojson', data: districts, promoteId: 'id', tolerance: 0 },
     },
     layers: [
-      { id: 'ground', type: 'background', paint: { 'background-color': '#eeece4' } },
+      { id: 'ground', type: 'background', paint: { 'background-color': '#f0eee6' } },
       {
         id: 'park',
         type: 'fill',
         source: 'context',
         filter: ['==', 'kind', 'park'],
-        paint: { 'fill-color': '#d1e5ce' },
+        paint: { 'fill-color': '#d3e5cb' },
       },
       {
         id: 'water',
         type: 'fill',
         source: 'context',
         filter: ['==', 'kind', 'water'],
-        paint: { 'fill-color': '#bcdde9' },
+        paint: { 'fill-color': '#c1dfea' },
       },
       {
         id: 'roads',
@@ -46,15 +46,15 @@ export function bostonStyle(districts: FeatureCollection): StyleSpecification {
         type: 'fill',
         source: 'areas',
         paint: {
-          'fill-color': ['coalesce', ['feature-state', 'color'], colors.sparse],
-          'fill-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 1, 0.87],
+          'fill-color': ['coalesce', ['feature-state', 'color'], comparisonColors.sparse],
+          'fill-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 0.8, 1],
         },
       },
       {
         id: 'borders',
         type: 'line',
         source: 'areas',
-        paint: { 'line-color': '#fffefa', 'line-width': 1.35 },
+        paint: { 'line-color': '#fffefa', 'line-width': 1.5 },
       },
       {
         id: 'selection',
@@ -62,8 +62,8 @@ export function bostonStyle(districts: FeatureCollection): StyleSpecification {
         source: 'areas',
         layout: { 'line-join': 'round' },
         paint: {
-          'line-color': '#103d35',
-          'line-width': 2.5,
+          'line-color': '#12342e',
+          'line-width': 2.75,
           'line-opacity': ['case', ['boolean', ['feature-state', 'selected'], false], 1, 0],
         },
       },

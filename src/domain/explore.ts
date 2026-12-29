@@ -1,5 +1,5 @@
 import { type Area, MIN_SALES, neighborhoods } from '../data/boston'
-import { monthlyFactor, principalCents } from './mortgage'
+import { highestFittingRate, monthlyFactor, principalCents } from './mortgage'
 
 export const DOWN_BPS = 2000
 export const colors = {
@@ -33,17 +33,69 @@ export function estimate(area: Area, factor: number, budgetCents: number) {
   }
 }
 
-export type Result = Area & { estimate: ReturnType<typeof estimate> }
+export type Result = Area & {
+  estimate: ReturnType<typeof estimate>
+  pinnedPayment: number | null
+  shift: 'entered' | 'left' | null
+  limit: number | null
+}
 
-export function explore(rateBps: number, budgetCents: number) {
+export const comparisonColors = {
+  entered: '#41c59c',
+  left: '#d36b54',
+  within: '#b2e1c3',
+  over: '#f7ad88',
+  sparse: '#c6cfcc',
+}
+
+export function resultColor(row: Result) {
+  if (!row.estimate) return comparisonColors.sparse
+  if (row.shift) return comparisonColors[row.shift]
+  return row.estimate.gap <= 0 ? comparisonColors.within : comparisonColors.over
+}
+
+// Only the budget affects a fixed loan's limit. Keep one entry per distinct loan
+// so moving either rate slider doesn't repeat the binary searches.
+const limits = new Map<number, { budgetCents: number; limit: number | null }>()
+
+function rateLimit(loan: number, budgetCents: number) {
+  const cached = limits.get(loan)
+  if (cached?.budgetCents === budgetCents) return cached.limit
+  const limit = highestFittingRate(loan, budgetCents)
+  limits.set(loan, { budgetCents, limit })
+  return limit
+}
+
+export function explore(rateBps: number, budgetCents: number, pinnedBps = rateBps) {
   const factor = monthlyFactor(rateBps)
-  const results: Result[] = neighborhoods.map((area) => ({
-    ...area,
-    estimate: estimate(area, factor, budgetCents),
-  }))
-  const eligible = results.filter((row) => row.estimate !== null)
-  const within = eligible.filter((row) => row.estimate && row.estimate.gap <= 0)
-  return { results, total: eligible.length, fitting: within.length }
+  const pinnedFactor = monthlyFactor(pinnedBps)
+  let total = 0
+  let fitting = 0
+  let pinnedFitting = 0
+  const results = neighborhoods.map<Result>((area) => {
+    const current = estimate(area, factor, budgetCents)
+    if (!current) {
+      return { ...area, estimate: null, pinnedPayment: null, shift: null, limit: null }
+    }
+    const pinnedPayment = Math.round(current.loan * pinnedFactor)
+    const fits = current.gap <= 0
+    const wasFitting = pinnedPayment <= budgetCents
+    total++
+    if (fits) fitting++
+    if (wasFitting) pinnedFitting++
+    return {
+      ...area,
+      estimate: current,
+      pinnedPayment,
+      shift: fits === wasFitting ? null : fits ? 'entered' : 'left',
+      limit: rateLimit(current.loan, budgetCents),
+    }
+  })
+  const direction = rateBps < pinnedBps ? -1 : 1
+  const changed = results
+    .filter((row): row is Result & { limit: number } => row.shift !== null && row.limit !== null)
+    .sort((a, b) => direction * (a.limit - b.limit))
+  return { results, total, fitting, pinnedFitting, changed }
 }
 
 export function describeSales(count: number) {

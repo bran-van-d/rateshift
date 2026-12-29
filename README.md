@@ -15,13 +15,33 @@ npm run dev
 
 Open the local URL Vite prints. Use `npm run dev -- --port 5175` to choose a different port.
 
-## Explore Boston
+## Compare two rates in Boston
 
-Use the map, list or neighborhood menu to select any of the 25 areas in the city’s 2025 single-family sales table. RateShift shows a payment for each of the **14 neighborhoods with at least 10 sales**. The other 11 appear in gray with their sample sizes. These small samples stay out of the budget count.
+Start in Dorchester with both rates at **7.00%** and a **$4,000** monthly budget. Choose **Compare with 3.25%**. The pinned rate stays at 7.00% while the test rate changes. Both use the same median price, 20% down and a 30-year fixed loan.
 
-Try a $4,000 monthly budget with the 7% preset. East Boston, Hyde Park, Mattapan and Roxbury fit. Switch to 3.25% and six more fit, bringing the total to **10 of 14**. The map and list share the same rates, prices and selection. Reset restores 7% and $4,000 while keeping the selected neighborhood.
+- **Monthly change** compares the two payments. At 3.25%, Dorchester costs **$1,472.62 less per month** than at 7.00%.
+- **Budget gap** compares the test payment with your target. That same $2,785.32 payment is **$1,214.68 under budget**.
 
-Map labels round to whole dollars. The list and calculator show cents. The count and colors use the cent-rounded payment, with cutoffs at 75%, 100% and 125% of the chosen budget. If WebGL or the map files are unavailable, the interactive list still works.
+The slider, presets, direct entry and highest-fitting-rate shortcut adjust the test rate. **Pin test rate** makes it the new baseline. Reset restores both rates to 7.00% and the budget to $4,000, keeping your neighborhood selected.
+
+### Which neighborhoods changed?
+
+At 7.00%, four of 14 eligible medians fit. At 3.25%, **10 of 14** fit. Open **+6 vs 7.00%** to see the six that entered the budget as the rate fell, in order.
+
+| Neighborhood | Highest rate within budget |
+| --- | ---: |
+| Dorchester | 6.39% |
+| Roslindale | 6.35% |
+| West Roxbury | 5.61% |
+| Allston | 5.41% |
+| Brighton | 5.06% |
+| South Boston | 3.97% |
+
+Select a row to compare its payments. Return to the map with the same selection and zoom. Pin 3.25% and raise the test rate to 7.00% to see those six leave in reverse order. When no medians cross the budget, the count-change button disappears.
+
+Map colors distinguish **entered (+)**, **left (−)**, **within** at both rates and **over** at both rates. The 11 **sparse** neighborhoods with fewer than 10 sales appear in gray. The full list includes all 25 areas, showing sales counts for sparse areas without estimating payments or counting them toward the budget total.
+
+On phones, adjust the rate above the map and expand the selected neighborhood’s sheet for details. If WebGL or the map files are unavailable, use the interactive list.
 
 ### Check the threshold in Dorchester
 
@@ -35,6 +55,10 @@ Dorchester had a median price of **$800,000 across 90 sales** recorded January 1
 | 7.00% | $4,257.94 | $257.94 over |
 
 Rates are hypothetical. Payments exclude property tax, homeowners insurance, mortgage insurance and association dues.
+
+Payments are rounded to cents before comparison. An exact match counts as within budget. Map labels show cents when whole dollars would imply a false match or change the budget status. The list and calculator show cents throughout.
+
+Enter rates from 0% to 12% with up to two decimal places and budgets from $1 to $100,000 in whole dollars. If an entry is invalid, pressing Enter or leaving the field restores the original value and explains the error. Escape cancels an edit silently.
 
 ## Development
 
@@ -55,7 +79,8 @@ See the [V1 plan and acceptance tests](docs/RateShift-V1-Plan.md).
 
 - [x] Calculate the monthly payment and highest fitting rate for Dorchester.
 - [x] Validate Boston’s sales counts and medians. Synchronize the map, list, selection and budget.
-- [ ] Add pinned comparisons, neighborhood search and shareable scenarios.
+- [x] Compare a test rate with a pinned rate and explore which medians crossed the budget.
+- [ ] Add editable down payments, neighborhood search and shareable scenarios.
 - [ ] Test with buyers and iterate on phone and keyboard interactions.
 
 **V1 uses historical sales only.** Weekly Greater Boston listings through RentCast are a deferred V2 idea. Revisit that decision after V1 is solid. This repository requires no listing service or background jobs.

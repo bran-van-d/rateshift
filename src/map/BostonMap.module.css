@@ -8,9 +8,9 @@
   height: 100%;
 }
 .frame {
-  container-type: inline-size;
+  container-type: size;
   overflow: hidden;
-  background: #eeece4;
+  background: #f0eee6;
 }
 .lines {
   pointer-events: none;
@@ -18,7 +18,7 @@
 .lines line {
   stroke: #153630;
   stroke-width: 1;
-  opacity: 0.55;
+  opacity: 0.63;
 }
 .lines circle {
   fill: #123b35;
@@ -32,20 +32,24 @@
   font-size: 0.92rem;
 }
 .label {
+  --inset: 5px;
+  --mark-size: 17px;
   display: flex;
   flex-direction: column;
+  align-items: center;
+  width: max-content;
   min-height: 0;
   position: absolute;
   transform: translate(-50%, -50%);
-  color: #152f2e;
-  padding: 3px 5px;
-  gap: 0;
-  font-size: 0.8rem;
-  line-height: 1.18;
+  color: #123631;
+  padding: 3px var(--inset);
+  gap: 2px;
+  font-size: 0.8125rem;
+  line-height: 1.13;
   text-align: center;
-  font-weight: 740;
+  font-weight: 780;
   white-space: nowrap;
-  letter-spacing: -0.018em;
+  letter-spacing: -0.026em;
   text-shadow:
     -1px 0 1px #fffef9,
     1px 0 1px #fffef9,
@@ -55,22 +59,47 @@
   border-radius: 10px;
 }
 .label strong {
-  font-size: 0.925rem;
-  font-weight: 800;
+  font-size: 0.9375rem;
+  font-weight: 790;
 }
 .label:hover,
 .label:focus-visible {
-  text-decoration: none;
   background: #fffefa;
   z-index: 1;
 }
 .label[aria-pressed="true"] {
-  background: #123b35;
+  --inset: 10px;
+  background: #123d35;
   color: #fffefa;
   text-shadow: none;
-  padding: 7px 10px;
-  box-shadow: 0 3px 7px #102b272b;
+  padding-block: 7px;
+  box-shadow: 0 3px 9px #14363030;
   z-index: 2;
+}
+.label:hover:not(:disabled) {
+  text-decoration: none;
+}
+.marker {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  right: calc(100% - var(--inset) + 2px);
+  top: 50%;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  width: var(--mark-size);
+  height: var(--mark-size);
+  font-size: 0.9375rem;
+  line-height: 1;
+  font-weight: 900;
+  letter-spacing: 0;
+  text-shadow: none;
+  color: white;
+  background: #00664f;
+  box-shadow: 0 0 0 1.5px #fffefa;
+}
+.marker[data-shift="left"] {
+  background: #a14324;
 }
 .zoom {
   position: absolute;
@@ -95,19 +124,31 @@
 .zoom button:hover {
   color: #158668;
 }
-@container (max-width: 509px) {
+@container (width < 510px) or (height < 390px) {
   .label {
-    font-size: 0.705rem;
-    padding: 3px 2px;
+    --inset: 3px;
+    --mark-size: 13px;
+    font-size: 0.6875rem;
+    line-height: 1.07;
+    padding-block: 2px;
   }
   .label strong {
-    font-size: 0.795rem;
+    font-size: 0.75rem;
   }
   .label[aria-pressed="true"] {
-    padding: 6px 7px;
+    --inset: 8px;
+    padding-block: 6px;
+    border-radius: 8px;
+  }
+  .marker {
+    font-size: 0.75rem;
   }
   .zoom {
     bottom: 8px;
     right: 8px;
+  }
+  .zoom button {
+    width: 34px;
+    min-height: 34px;
   }
 }

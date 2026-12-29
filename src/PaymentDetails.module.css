@@ -1,0 +1,345 @@
+.details {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 24px clamp(20px, 2.2vw, 28px) 20px;
+  container-type: inline-size;
+}
+.heading,
+.selector,
+.amount,
+.example,
+.bar > div,
+.loan div {
+  display: flex;
+  align-items: center;
+}
+.heading,
+.bar > div,
+.loan div {
+  justify-content: space-between;
+}
+.selector {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  gap: 9px;
+}
+.selector strong,
+.sheet h2 {
+  font-size: 2rem;
+  line-height: 1.13;
+  letter-spacing: -0.053em;
+  font-weight: 780;
+  overflow-wrap: anywhere;
+}
+.selector svg {
+  flex-shrink: 0;
+  color: var(--green);
+}
+.selector select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  font-size: 1rem;
+}
+.selector:focus-within {
+  outline: 3px solid #296ec2;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.selector:hover {
+  color: var(--green);
+}
+.year,
+.more {
+  display: none;
+}
+.meta,
+.impact p {
+  color: var(--muted);
+  font-size: 0.875rem;
+  margin-top: 5px;
+}
+.impact {
+  margin-top: 20px;
+  padding-top: 19px;
+  border-top: 1px solid var(--border);
+}
+.impact > strong {
+  font-size: 1.3rem;
+}
+.amount {
+  gap: 0 8px;
+  flex-wrap: wrap;
+  color: var(--green);
+}
+.amount[data-direction="same"] {
+  color: var(--ink);
+}
+.amount[data-direction="up"],
+.gap[data-over="true"] {
+  color: var(--warn);
+}
+.amount strong {
+  font-size: clamp(2.1rem, 11.7cqw, 2.55rem);
+  letter-spacing: -0.055em;
+  line-height: 1.15;
+  font-weight: 820;
+}
+.amount span {
+  font-size: 1.13rem;
+  letter-spacing: -0.04em;
+  font-weight: 740;
+  align-self: end;
+  margin-bottom: 4px;
+}
+.bars {
+  display: grid;
+  gap: 15px;
+  margin-top: 19px;
+}
+.bar > div,
+.loan div {
+  gap: 5px;
+  color: var(--muted);
+  font-size: 0.89rem;
+  font-weight: 580;
+}
+.bar b,
+.loan dd {
+  color: var(--ink);
+  font-weight: 730;
+}
+.bar b {
+  font-size: 1.13rem;
+  letter-spacing: -0.028em;
+  font-variant-numeric: tabular-nums;
+}
+.meter {
+  height: 10px;
+  border-radius: 7px;
+  margin-top: 6px;
+  background: var(--wash);
+}
+.meter span {
+  background: var(--muted);
+  height: 100%;
+  border-radius: inherit;
+}
+:where(.bar:last-child) .meter span {
+  background: var(--green);
+}
+.bar:last-child b {
+  color: var(--green);
+}
+.gap {
+  font-size: 0.9375rem;
+  font-weight: 710;
+  margin-top: 12px;
+  color: var(--green);
+}
+.example,
+.limit,
+.note {
+  width: 100%;
+  border-radius: 12px;
+  margin: 18px 0;
+  background: var(--aqua);
+  padding: 14px;
+}
+.example {
+  min-height: 85px;
+  gap: 13px;
+  text-align: left;
+}
+.example span {
+  flex: 1;
+}
+.example strong {
+  font-size: 1.06rem;
+}
+.example small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 580;
+  margin-top: 4px;
+}
+.loan {
+  margin-top: auto;
+  border-top: 1px solid var(--border);
+  padding-top: 15px;
+}
+.loan div {
+  line-height: 1.9;
+}
+.limit,
+.note {
+  min-height: 47px;
+  margin: 12px 0 0;
+  gap: 4px;
+  padding: 7px 13px;
+  font-size: 0.875rem;
+  text-align: left;
+}
+.limit strong {
+  margin-left: auto;
+  font-size: 1rem;
+  letter-spacing: -0.024em;
+}
+.note {
+  display: flex;
+  align-items: center;
+}
+.sheet {
+  margin: auto auto 0;
+  max-width: 550px;
+  width: 100%;
+  border-radius: 22px 22px 0 0;
+  padding: 20px 18px max(24px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.sheet .loan {
+  margin-top: 20px;
+}
+.sheet .example {
+  min-height: 56px;
+}
+@media (max-width: 935px) {
+  .details {
+    padding: 14px 20px;
+  }
+  .details > .loan,
+  .details > .impact .context,
+  .details > .bars .label,
+  .details > .example small {
+    display: none;
+  }
+  .more {
+    display: flex;
+    width: 44px;
+    height: 38px;
+    background: var(--wash);
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+  .selector strong,
+  .sheet h2 {
+    font-size: 1.52rem;
+  }
+  .details > .meta {
+    font-size: 0.86rem;
+    margin: 1px 0 4px;
+  }
+  .details > .impact {
+    padding: 0;
+    margin-top: 4px;
+    border: 0;
+  }
+  .details > .impact .amount {
+    gap: 6px;
+  }
+  .details > :where(.impact) .amount strong {
+    font-size: 1.77rem;
+  }
+  .details > .impact .amount span {
+    font-size: 1rem;
+    margin-bottom: 3px;
+  }
+  .details > .bars {
+    grid-template-columns: 1fr 1fr;
+    margin-top: 7px;
+    gap: 16px;
+  }
+  .details > .bars .bar > div {
+    font-size: 0.8rem;
+  }
+  .details > .bars .bar b {
+    font-size: 1rem;
+  }
+  .details > .bars .meter {
+    height: 6px;
+    margin-top: 4px;
+  }
+  .gap {
+    font-size: 0.875rem;
+    margin-top: 7px;
+  }
+  .details > .example {
+    font-size: 0.9rem;
+    justify-content: start;
+    min-height: 44px;
+    gap: 7px;
+    margin: 9px 0 0;
+    padding: 7px 10px;
+  }
+  .details > .example strong {
+    font-size: 0.9rem;
+  }
+  .details > .example svg {
+    width: 17px;
+  }
+  .details > .example svg:last-child {
+    margin-left: auto;
+  }
+}
+@media (max-width: 680px) {
+  .details {
+    padding: 10px 17px 12px;
+  }
+  .details > .meta {
+    font-size: 0.81rem;
+    margin: 0 0 4px;
+  }
+  .details > .meta .label {
+    display: none;
+  }
+  .year {
+    display: inline;
+  }
+  .selector strong {
+    font-size: 1.45rem;
+  }
+  .details > :where(.impact) .amount strong {
+    font-size: 1.625rem;
+  }
+  .details > .impact .amount span {
+    font-size: 0.9375rem;
+  }
+  .details > .bars {
+    gap: 10px;
+  }
+  .details > .bars .bar > div {
+    justify-content: flex-start;
+    font-size: 0.75rem;
+    gap: 6px;
+  }
+  .details > .bars .bar b {
+    font-size: clamp(0.85rem, 4.1vw, 1rem);
+  }
+  .details > .gap {
+    font-size: 0.825rem;
+  }
+}
+@media (max-width: 370px) {
+  .details {
+    padding-inline: 11px;
+  }
+  .details > .bars .bar > div {
+    font-size: 0.7rem;
+    gap: 3px;
+  }
+  .details > :where(.impact) .amount strong {
+    font-size: 1.45rem;
+  }
+}
+@media (pointer: coarse) {
+  .more {
+    height: 44px;
+  }
+}

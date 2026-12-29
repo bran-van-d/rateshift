@@ -29,12 +29,7 @@ it('joins every sales row to one polygon with an anchor inside the Boston viewpo
 })
 
 // Project the checked-in points at the initial fit, independent of WebGL.
-it.each([
-  [298, 324],
-  [365, 372],
-  [412, 436],
-  [738, 436],
-])('places all 14 payments at %i × %i for every eligible selection', (width, height) => {
+function project(width: number, height: number) {
   const [[west, south], [east, north]] = bounds
   const y = (lat: number) => (180 * Math.asinh(Math.tan((lat * Math.PI) / 180))) / Math.PI
   const scale = Math.min(
@@ -57,8 +52,53 @@ it.each([
       ],
     ),
   )
-  for (const selected of ids) {
-    const placements = layoutLabels({ width, height, points, zoomDelta: 0 }, ids, selected)
-    expect(placements.map((p) => p.id).sort()).toEqual([...ids].sort())
+  return { width, height, points, zoomDelta: 0 }
+}
+
+it.each([
+  [298, 318],
+  [298, 324],
+  [320, 320],
+  [365, 372],
+  [390, 320],
+  [412, 436],
+  [510, 390],
+  [670, 430],
+  [738, 436],
+  [768, 445],
+])('fits all payments and change markers at %i × %i for every selection', (width, height) => {
+  const view = project(width, height)
+  const compact = width < 510 || height < 390
+  const controls = { left: width - (compact ? 44 : 52), top: height - (compact ? 112 : 128) }
+  for (const { id: selected } of neighborhoods) {
+    const placements = layoutLabels(view, ids, selected)
+    const expected = [...new Set([...ids, selected])]
+    expect(placements.map((p) => p.id).sort()).toEqual(expected.sort())
+    for (const { id, rect } of placements) {
+      const { left, right, top, bottom } = rect
+      expect(left >= 0 && right <= width && top >= 0 && bottom <= height).toBe(true)
+      expect(right <= controls.left || bottom <= controls.top).toBe(true)
+      const collisions = placements.filter(
+        ({ id: other, rect: r }) =>
+          other !== id && left < r.right && right > r.left && top < r.bottom && bottom > r.top,
+      )
+      expect(collisions).toEqual([])
+    }
+  }
+})
+
+it.each([
+  [320, 320],
+  [390, 320],
+  [670, 430],
+])('keeps the initial anchors clear of the callouts at %i × %i', (width, height) => {
+  const placements = layoutLabels(project(width, height), ids, 'dorchester')
+  for (const {
+    anchor: { x, y },
+  } of placements) {
+    const covered = placements.some(
+      ({ rect }) => x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom,
+    )
+    expect(covered).toBe(false)
   }
 })

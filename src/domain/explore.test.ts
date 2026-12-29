@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { neighborhoods } from '../data/boston'
-import { budgetBand, estimate, explore } from './explore'
+import { budgetBand, comparisonColors, estimate, explore, resultColor } from './explore'
 import { monthlyFactor } from './mortgage'
 
 describe('Boston 2025 single-family sales through December 5', () => {
@@ -68,6 +68,67 @@ describe('Boston 2025 single-family sales through December 5', () => {
   it('never counts areas without an estimate, even at the highest budget', () => {
     expect(explore(0, 10_000_000)).toMatchObject({ total: 14, fitting: 14 })
     expect(explore(1200, 100)).toMatchObject({ total: 14, fitting: 0 })
+  })
+})
+
+describe('comparison with a pinned rate', () => {
+  it('orders budget crossings from the pinned rate toward the tested rate', () => {
+    const lower = explore(325, 400_000, 700)
+    const higher = explore(700, 400_000, 325)
+    expect(lower).toMatchObject({ pinnedFitting: 4, fitting: 10 })
+    expect(higher).toMatchObject({ pinnedFitting: 10, fitting: 4 })
+    const order = [
+      'Dorchester',
+      'Roslindale',
+      'West Roxbury',
+      'Allston',
+      'Brighton',
+      'South Boston',
+    ]
+    expect(lower.changed.map((row) => row.name)).toEqual(order)
+    expect(higher.changed.map((row) => row.name)).toEqual(order.toReversed())
+    for (const row of lower.changed) {
+      expect(row.shift).toBe('entered')
+      expect(resultColor(row)).toBe(comparisonColors.entered)
+    }
+    for (const row of higher.changed) {
+      expect(row.shift).toBe('left')
+      expect(resultColor(row)).toBe(comparisonColors.left)
+    }
+  })
+
+  it('includes the exact budget and recalculates limits when the budget changes by one cent', () => {
+    const exact = explore(639, 399_905, 640)
+    expect(exact.changed).toMatchObject([
+      { id: 'dorchester', pinnedPayment: 400_324, shift: 'entered', limit: 639 },
+    ])
+    const tighter = explore(639, 399_904, 640)
+    expect(tighter.changed).toEqual([])
+    expect(tighter.results.find((row) => row.id === 'dorchester')).toMatchObject({
+      shift: null,
+      limit: 638,
+    })
+  })
+
+  it('defaults to the current rate and distinguishes unaffordable loans from sparse data', () => {
+    const view = explore(700, 400_000)
+    expect(view).toMatchObject({ pinnedFitting: 4, fitting: 4, changed: [] })
+    for (const row of view.results) {
+      expect(row.shift).toBeNull()
+      if (!row.estimate) {
+        expect(row).toMatchObject({ pinnedPayment: null, limit: null })
+        expect(resultColor(row)).toBe(comparisonColors.sparse)
+      } else {
+        expect(row.pinnedPayment).toBe(row.estimate.payment)
+        expect(resultColor(row)).toBe(
+          row.estimate.gap <= 0 ? comparisonColors.within : comparisonColors.over,
+        )
+      }
+    }
+    expect(view.results.find((row) => row.name === 'Beacon Hill')).toMatchObject({
+      pinnedPayment: 2_102_356,
+      limit: null,
+    })
   })
 })
 

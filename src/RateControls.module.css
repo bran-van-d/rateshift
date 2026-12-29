@@ -1,0 +1,376 @@
+.controls {
+  display: grid;
+  grid-template-columns: minmax(285px, 1fr) minmax(0, 1.76fr) minmax(156px, 0.59fr);
+  align-items: center;
+  position: relative;
+  gap: clamp(16px, 2.2vw, 32px);
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: 21px;
+  box-shadow: var(--shadow);
+  padding: 19px clamp(20px, 2.2vw, 28px);
+  margin-bottom: 18px;
+}
+.pair,
+.caption,
+.amount,
+.quick {
+  display: flex;
+  align-items: center;
+}
+.pair {
+  gap: clamp(12px, 1.6vw, 22px);
+}
+.arrow {
+  margin-top: 20px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.caption {
+  color: var(--muted);
+  gap: 5px;
+  font-size: 0.875rem;
+  font-weight: 670;
+  margin-bottom: 3px;
+}
+.pinned strong,
+.amount {
+  display: flex;
+  font-size: clamp(2rem, 3.4vw, 2.45rem);
+  font-weight: 780;
+  line-height: 1.16;
+  letter-spacing: -0.058em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.rate,
+.budget {
+  cursor: text;
+  min-width: 0;
+}
+.rate .amount {
+  color: var(--green);
+}
+.budget .amount {
+  font-size: 1.84rem;
+}
+.budget svg {
+  color: var(--green);
+  flex-shrink: 0;
+  margin-left: 10px;
+}
+.subtitle {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--muted);
+  margin-top: 1px;
+}
+.editor {
+  display: block;
+  position: relative;
+  max-width: 4.25ch;
+  min-width: 1.1ch;
+}
+.budget .editor {
+  max-width: 6.7ch;
+}
+.editor span {
+  visibility: hidden;
+  display: block;
+  overflow: hidden;
+  padding-right: 1px;
+}
+.editor input {
+  color: inherit;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  position: absolute;
+  font-variant-numeric: tabular-nums;
+  outline-offset: 1px;
+  border-radius: 4px;
+}
+.editor input:focus {
+  background: var(--aqua);
+}
+.error {
+  display: block;
+  color: var(--warn);
+  font-size: 0.81rem;
+  letter-spacing: 0;
+  font-weight: 650;
+  margin-top: 5px;
+}
+.controls[data-wide="true"] :is(.amount, .pinned strong) {
+  font-size: 1.78rem;
+}
+.controls[data-wide="true"] .budget .amount {
+  font-size: 1.52rem;
+}
+.range {
+  min-width: 0;
+  padding: 0 clamp(14px, 2.15vw, 28px);
+  border-inline: 1px solid var(--border);
+}
+.track {
+  position: relative;
+  height: 46px;
+}
+.rail {
+  position: absolute;
+  inset: 11px 12px auto;
+  background: var(--border);
+  height: 6px;
+  border-radius: 6px;
+}
+.rail span {
+  position: absolute;
+  background: var(--green);
+  height: 100%;
+  border-radius: 6px;
+}
+.rail b {
+  position: absolute;
+  width: 4px;
+  height: 18px;
+  top: -6px;
+  border-radius: 3px;
+  transform: translateX(-50%);
+  background: var(--ink);
+}
+.slider {
+  appearance: none;
+  display: block;
+  position: absolute;
+  top: -8px;
+  left: 0;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  accent-color: var(--green);
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: var(--green);
+  border: 3px solid var(--paper);
+  box-shadow: 0 1px 6px #003b3055;
+}
+.slider::-moz-range-thumb {
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: var(--green);
+  border: 3px solid var(--paper);
+  box-shadow: 0 1px 6px #003b3055;
+}
+.axis {
+  position: absolute;
+  top: 27px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+  pointer-events: none;
+}
+.axis span {
+  display: flex;
+  justify-content: center;
+  width: 0;
+  white-space: nowrap;
+}
+.quick {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  margin: 0;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  margin-top: 5px;
+}
+.quick button {
+  background: var(--wash);
+  padding: 0 13px;
+  min-height: 36px;
+  border-radius: 9px;
+}
+.quick button[aria-pressed="true"] {
+  background: var(--aqua);
+  box-shadow: inset 0 0 0 1.4px var(--green);
+}
+.quick .pin {
+  margin-left: auto;
+  background: none;
+  padding: 0;
+  white-space: nowrap;
+}
+@media (max-width: 995px) {
+  .controls {
+    grid-template-columns: 229px minmax(0, 1fr) 140px;
+    gap: 12px;
+    padding: 16px;
+  }
+  .pinned strong,
+  .amount {
+    font-size: 1.8rem;
+  }
+  .controls[data-wide="true"] :is(.amount, .pinned strong) {
+    font-size: 1.48rem;
+  }
+  .range {
+    padding: 0 12px;
+  }
+  .quick {
+    font-size: 0.8rem;
+    gap: 5px;
+  }
+  .quick button {
+    padding: 0 8px;
+  }
+}
+@media (max-width: 810px) {
+  .controls {
+    grid-template-columns: 1fr auto;
+    gap: 10px 0;
+  }
+  .range {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    padding: 0;
+    border: none;
+  }
+  .budget {
+    border-left: 1px solid var(--border);
+    padding-left: 18px;
+  }
+  .subtitle {
+    display: none;
+  }
+  .quick {
+    font-size: 0.875rem;
+    gap: 8px;
+  }
+  .quick button {
+    padding-inline: 14px;
+  }
+}
+@media (max-width: 680px) {
+  .controls {
+    padding: 11px 17px 9px;
+    gap: 6px 0;
+    box-shadow: none;
+    background: none;
+    margin: 0;
+    border: none;
+  }
+  .pair {
+    gap: 11px;
+  }
+  .arrow {
+    width: 18px;
+    height: 18px;
+    margin-top: 14px;
+  }
+  .caption {
+    font-size: 0.75rem;
+    gap: 4px;
+    margin-bottom: 1px;
+  }
+  .caption svg,
+  .budget svg {
+    width: 12px;
+    height: 12px;
+  }
+  .amount,
+  .pinned strong,
+  .budget .amount {
+    font-size: clamp(1.38rem, 7vw, 1.84rem);
+  }
+  .controls[data-wide="true"] :is(.amount, .pinned strong),
+  .controls[data-wide="true"] .budget .amount {
+    font-size: clamp(1.1rem, 5.6vw, 1.55rem);
+  }
+  .budget {
+    padding-left: 12px;
+  }
+  .budget svg {
+    margin-left: 4px;
+  }
+  .track {
+    height: 40px;
+  }
+  .quick {
+    font-size: 0.825rem;
+    margin-top: 3px;
+    gap: 7px;
+  }
+  .quick button {
+    background: var(--paper);
+    min-height: 42px;
+  }
+  .axis {
+    font-size: 0.7rem;
+    top: 26px;
+  }
+  .error {
+    position: absolute;
+    bottom: 3px;
+    left: 14px;
+    right: 14px;
+    font-size: 0.75rem;
+  }
+  .controls:has(.error) {
+    padding-bottom: 39px;
+  }
+  .controls:has(.rate .error):has(.budget .error) {
+    padding-bottom: 75px;
+  }
+  .controls:has(.budget .error) .rate .error {
+    bottom: 38px;
+  }
+}
+@media (max-width: 380px) {
+  .controls {
+    padding-inline: 11px;
+  }
+  .caption {
+    font-size: 0.7rem;
+  }
+  .pair {
+    gap: 7px;
+  }
+  .quick {
+    font-size: 0.78rem;
+    gap: 6px;
+  }
+  .quick button {
+    padding-inline: 11px;
+  }
+  .budget {
+    padding-left: 8px;
+  }
+  .budget svg {
+    display: none;
+  }
+}
+@media (pointer: coarse) {
+  .quick button {
+    min-height: 44px;
+  }
+}
+@media (forced-colors: active) {
+  .slider {
+    appearance: auto;
+  }
+  .rail {
+    display: none;
+  }
+}

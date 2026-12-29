@@ -1,11 +1,11 @@
 import type { FeatureCollection, MultiPolygon, Polygon } from 'geojson'
 import { LocateFixed, Minus, Plus } from 'lucide-react'
 import type { Map as MapLibreMap } from 'maplibre-gl'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import { neighborhoods } from '../data/boston'
-import { colors, describeSales, type Result } from '../domain/explore'
-import { dollars, gapLabel } from '../format'
+import { MIN_SALES, neighborhoods } from '../data/boston'
+import { describeSales, type Result, resultColor } from '../domain/explore'
+import { gapLabel, mapPayment } from '../format'
 import styles from './BostonMap.module.css'
 import { layoutLabels, type Viewport } from './labels'
 import { bostonStyle, bounds, fitPadding as padding } from './style'
@@ -20,6 +20,11 @@ type Props = {
 type Districts = FeatureCollection<Polygon | MultiPolygon, { id: string; anchor: [number, number] }>
 
 const fitCity = (map: MapLibreMap) => map.fitBounds(bounds, { padding, duration: 0 })
+const eligible = neighborhoods.filter(({ sales }) => sales >= MIN_SALES).map(({ id }) => id)
+const changes = {
+  entered: { symbol: '+', description: 'newly within budget' },
+  left: { symbol: '−', description: 'newly over budget' },
+}
 
 export function BostonMap({ results, selected, onSelect, onUnavailable }: Props) {
   const host = useRef<HTMLDivElement>(null)
@@ -59,6 +64,7 @@ export function BostonMap({ results, selected, onSelect, onUnavailable }: Props)
         style: bostonStyle(areas),
         bounds,
         fitBoundsOptions: { padding },
+        trackResize: false,
         attributionControl: false,
         scrollZoom: false,
         dragRotate: false,
@@ -89,21 +95,30 @@ export function BostonMap({ results, selected, onSelect, onUnavailable }: Props)
         setView({ width, height, points, zoomDelta: city.getZoom() - city.getMinZoom() })
       }
 
-      const resetSize = () => {
+      // Ignore hidden panes and keep a visitor's zoom and pan through layout changes.
+      let fittedCenter: ReturnType<MapLibreMap['getCenter']> | undefined
+      const resizeMap = () => {
+        if (!element.clientWidth || !element.clientHeight) return
+        const center = city.getCenter()
+        const zoom = city.getZoom()
+        const moved =
+          fittedCenter && (zoom > city.getMinZoom() || center.distanceTo(fittedCenter) > 1)
         city.resize()
         city.setMinZoom(0)
         fitCity(city)
+        fittedCenter = city.getCenter()
         city.setMinZoom(city.getZoom())
+        if (moved) city.jumpTo({ center, zoom })
         update()
       }
       city.on('error', onUnavailable)
       city.on('webglcontextlost', onUnavailable)
       city.on('load', () => {
         if (abort.signal.aborted) return
-        resize = new ResizeObserver(resetSize)
+        resize = new ResizeObserver(resizeMap)
         resize.observe(element)
         city.on('move', update)
-        resetSize()
+        resizeMap()
         setReady(city)
       })
       city.on('click', 'district', (event) => {
@@ -137,7 +152,7 @@ export function BostonMap({ results, selected, onSelect, onUnavailable }: Props)
     if (!ready) return
     for (const row of results) {
       const key = { source: 'areas', id: row.id }
-      const color = colors[row.estimate?.band ?? 'sparse']
+      const color = resultColor(row)
       const state = ready.getFeatureState(key)
       const active = row.id === selected
       if (state.color !== color || state.selected !== active) {
@@ -159,8 +174,10 @@ export function BostonMap({ results, selected, onSelect, onUnavailable }: Props)
   }, [ready, selected])
 
   const rows = new Map(results.map((row) => [row.id, row]))
-  const ids = results.filter((row) => row.estimate).map((row) => row.id)
-  const labels = view ? layoutLabels(view, ids, selected) : []
+  const labels = useMemo(
+    () => (view ? layoutLabels(view, eligible, selected) : []),
+    [view, selected],
+  )
 
   return (
     <div className={styles.frame}>
@@ -181,19 +198,26 @@ export function BostonMap({ results, selected, onSelect, onUnavailable }: Props)
       {labels.map(({ id, x, y }) => {
         const row = rows.get(id)
         if (!row) return null
-        const value = row.estimate
-          ? dollars.format(row.estimate.payment / 100)
-          : describeSales(row.sales)
+        const value = row.estimate ? mapPayment(row.estimate) : describeSales(row.sales)
+        const change = row.shift && changes[row.shift]
+        const detail = row.estimate
+          ? `${value} per month, ${gapLabel(row.estimate.gap)}`
+          : `${value}, no estimate`
         return (
           <button
             type="button"
             key={id}
             style={{ left: x, top: y }}
-            aria-label={`${row.name}, ${value}${row.estimate ? ` per month, ${gapLabel(row.estimate.gap)}` : ', no estimate'}`}
+            aria-label={`${row.name}, ${detail}${change ? `, ${change.description}` : ''}`}
             aria-pressed={id === selected}
             className={styles.label}
             onClick={() => onSelect(id)}
           >
+            {change && (
+              <span className={styles.marker} data-shift={row.shift} aria-hidden="true">
+                {change.symbol}
+              </span>
+            )}
             {row.name}
             <strong>{value}</strong>
           </button>
