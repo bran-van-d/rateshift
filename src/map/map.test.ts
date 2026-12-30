@@ -1,16 +1,17 @@
 import { readFileSync } from 'node:fs'
-import type { FeatureCollection, MultiPolygon, Polygon } from 'geojson'
 import { expect, it } from 'vitest'
 import { MIN_SALES, neighborhoods } from '../data/boston'
 import { layoutLabels } from './labels'
+import { center, type Districts, home, move, overview, prepareMap, reveal } from './overview'
 import { bounds, fitPadding } from './style'
 
-const districts: FeatureCollection<
-  Polygon | MultiPolygon,
-  { id: string; anchor: [number, number] }
-> = JSON.parse(
+const districts: Districts = JSON.parse(
   readFileSync(new URL('../../public/geo/neighborhoods.geojson', import.meta.url), 'utf8'),
 )
+const context = JSON.parse(
+  readFileSync(new URL('../../public/geo/context.geojson', import.meta.url), 'utf8'),
+)
+const data = prepareMap(districts, context)
 const ids = neighborhoods.filter((row) => row.sales >= MIN_SALES).map((row) => row.id)
 
 it('joins every sales row to one polygon with an anchor inside the Boston viewport', () => {
@@ -101,4 +102,65 @@ it.each([
     )
     expect(covered).toBe(false)
   }
+})
+
+it.each([
+  [390, 320],
+  [670, 430],
+])('projects the same anchors in the SVG at %i × %i', (width, height) => {
+  const initial = overview(data, { width, height }, home)
+  for (const [id, expected] of Object.entries(project(width, height).points)) {
+    expect(initial.points[id]?.x).toBeCloseTo(expected.x, 5)
+    expect(initial.points[id]?.y).toBeCloseTo(expected.y, 5)
+  }
+})
+
+it('rejects a map that cannot join all sales rows', () => {
+  expect(() =>
+    prepareMap({ ...districts, features: districts.features.slice(1) }, context),
+  ).toThrow(/IDs disagree/)
+})
+
+it('keeps the first pinch centered on its focal point, including translation', () => {
+  const size = { width: 390, height: 320 }
+  const target = data.areas.find((a) => a.id === 'dorchester')
+  if (!target) throw new Error('Missing Dorchester')
+  const initial = overview(data, size, home).points[target.id]
+  if (!initial) throw new Error('Missing anchor')
+  const camera = move(
+    size,
+    home,
+    12,
+    -8,
+    1.25,
+    initial.x - size.width / 2,
+    initial.y - size.height / 2,
+  )
+  const point = overview(data, size, camera).points[target.id]
+  expect(point?.x).toBeCloseTo(initial.x + 12)
+  expect(point?.y).toBeCloseTo(initial.y - 8)
+  expect(move(size, camera, 0, 0, -10).zoomDelta).toBe(0)
+})
+
+it('limits a wide-screen pan to the visible part of the MapLibre bounds', () => {
+  const size = { width: 760, height: 440 }
+  const right = move(size, home, -90, 0, 0)
+  expect(right).toEqual(move(size, home, -1200, 0, 0))
+  expect(center(right)[0]).toBeGreaterThan(center(home)[0])
+  const before = overview(data, size, home).points.dorchester
+  const after = overview(data, size, right).points.dorchester
+  if (!before || !after) throw new Error('Missing anchor')
+  expect(before.x - after.x).toBeLessThan(25)
+})
+
+it('reveals an offscreen selection before the engine finishes loading', () => {
+  const size = { width: 390, height: 320 }
+  const camera = move(size, home, 0, 0, 2)
+  const area = data.areas.find((a) => a.id === 'hyde-park')
+  if (!area) throw new Error('Missing Hyde Park')
+  const next = reveal(size, camera, area.point)
+  expect(center(next)[0]).toBeCloseTo(area.anchor[0], 5)
+  expect(center(next)[1]).toBeCloseTo(area.anchor[1], 5)
+  expect(next.zoomDelta).toBe(camera.zoomDelta)
+  expect(reveal(size, next, area.point)).toBe(next)
 })

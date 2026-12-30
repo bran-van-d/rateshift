@@ -193,6 +193,7 @@ export function App() {
                   style={{ visibility: showMap ? 'visible' : 'hidden' }}
                 >
                   <BostonMap
+                    active={showMap}
                     results={results}
                     selected={selected}
                     onSelect={setSelected}

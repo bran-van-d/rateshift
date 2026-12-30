@@ -2,17 +2,27 @@ import type { FeatureCollection } from 'geojson'
 import type { StyleSpecification } from 'maplibre-gl'
 import { comparisonColors } from '../domain/explore'
 
+export const paint = { line: '#fffefa', selected: '#12342e', water: '#c1dfea', park: '#d3e5cb' }
 export const fitPadding = 19
 export const bounds: [[number, number], [number, number]] = [
   [-71.193, 42.227],
   [-70.986, 42.3975],
 ]
 
-export function bostonStyle(districts: FeatureCollection): StyleSpecification {
+export const maxBounds: typeof bounds = [
+  [-71.32, 42.19],
+  [-70.86, 42.436],
+]
+export const maxZoom = 14
+
+export function bostonStyle(
+  districts: FeatureCollection,
+  context: FeatureCollection,
+): StyleSpecification {
   return {
     version: 8,
     sources: {
-      context: { type: 'geojson', data: '/geo/context.geojson' },
+      context: { type: 'geojson', data: context },
       areas: { type: 'geojson', data: districts, promoteId: 'id', tolerance: 0 },
     },
     layers: [
@@ -22,14 +32,14 @@ export function bostonStyle(districts: FeatureCollection): StyleSpecification {
         type: 'fill',
         source: 'context',
         filter: ['==', 'kind', 'park'],
-        paint: { 'fill-color': '#d3e5cb' },
+        paint: { 'fill-color': paint.park },
       },
       {
         id: 'water',
         type: 'fill',
         source: 'context',
         filter: ['==', 'kind', 'water'],
-        paint: { 'fill-color': '#c1dfea' },
+        paint: { 'fill-color': paint.water },
       },
       {
         id: 'roads',
@@ -37,7 +47,7 @@ export function bostonStyle(districts: FeatureCollection): StyleSpecification {
         source: 'context',
         filter: ['in', 'kind', 'road', 'highway'],
         paint: {
-          'line-color': '#fffefa',
+          'line-color': paint.line,
           'line-width': ['match', ['get', 'kind'], 'highway', 2.7, 1.3],
         },
       },
@@ -54,7 +64,7 @@ export function bostonStyle(districts: FeatureCollection): StyleSpecification {
         id: 'borders',
         type: 'line',
         source: 'areas',
-        paint: { 'line-color': '#fffefa', 'line-width': 1.5 },
+        paint: { 'line-color': paint.line, 'line-width': 1.5 },
       },
       {
         id: 'selection',
@@ -62,7 +72,7 @@ export function bostonStyle(districts: FeatureCollection): StyleSpecification {
         source: 'areas',
         layout: { 'line-join': 'round' },
         paint: {
-          'line-color': '#12342e',
+          'line-color': paint.selected,
           'line-width': 2.75,
           'line-opacity': ['case', ['boolean', ['feature-state', 'selected'], false], 1, 0],
         },

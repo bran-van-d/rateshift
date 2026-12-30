@@ -6,7 +6,7 @@ import {
   TrendingDown,
   TrendingUp,
 } from 'lucide-react'
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { MIN_SALES, neighborhoods } from './data/boston'
 import { describeSales, explore, type Result } from './domain/explore'
 import { MAX_RATE_BPS } from './domain/mortgage'
@@ -69,6 +69,7 @@ function PaymentBar({
 
 export function PaymentDetails({ area, rate, pinned, budget, onSelect, onRate }: Props) {
   const sheet = useRef<HTMLDialogElement>(null)
+  const [sheetOpen, setSheetOpen] = useState(false)
   const { estimate, limit, pinnedPayment } = area
   const select = (
     <label className={styles.selector}>
@@ -188,7 +189,10 @@ export function PaymentDetails({ area, rate, pinned, budget, onSelect, onRate }:
           type="button"
           aria-label="Open payment details"
           aria-haspopup="dialog"
-          onClick={() => sheet.current?.showModal()}
+          onClick={() => {
+            sheet.current?.showModal()
+            setSheetOpen(true)
+          }}
         >
           <ChevronUp size={21} aria-hidden="true" />
         </button>
@@ -196,16 +200,25 @@ export function PaymentDetails({ area, rate, pinned, budget, onSelect, onRate }:
       {meta}
       {comparison}
       {loanDetails}
-      <dialog ref={sheet} className={styles.sheet} aria-label={`${area.name} payment details`}>
+      <dialog
+        ref={sheet}
+        className={styles.sheet}
+        aria-label={`${area.name} payment details`}
+        onClose={(event) => setSheetOpen(event.currentTarget.open)}
+      >
         <form method="dialog" className={styles.heading}>
           <h2>{area.name}</h2>
           <button type="submit" aria-label="Close payment details">
             <ChevronDown size={22} />
           </button>
         </form>
-        {meta}
-        {comparison}
-        {loanDetails}
+        {sheetOpen && (
+          <>
+            {meta}
+            {comparison}
+            {loanDetails}
+          </>
+        )}
       </dialog>
     </section>
   )

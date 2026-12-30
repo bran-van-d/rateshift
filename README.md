@@ -64,14 +64,23 @@ Enter rates from 0% to 12% with up to two decimal places and budgets from $1 to 
 
 | Command | Purpose |
 | --- | --- |
-| `npm run check` | Run Biome, Vitest, strict TypeScript and a production build |
+| `npm run check` | Run Biome, Vitest, strict TypeScript, a production build and size checks |
 | `npm run test:watch` | Rerun tests while editing |
 | `npm run format` | Format and apply safe Biome fixes |
+| `npm run check:size` | Check gzip budgets against an existing production build |
 | `npm run preview` | Serve the built `dist/` directory |
 
-The React app lives in [src/App.tsx](src/App.tsx). [Mortgage calculations](src/domain/mortgage.ts) use integer cents and basis points. The [sales table](src/data/boston.ts) contains all 753 sales in aggregate, with the reporting period and source. [Scenario calculations](src/domain/explore.ts) feed both the [list](src/ResultsList.tsx) and the [MapLibre map](src/map/BostonMap.tsx).
+The React app lives in [src/App.tsx](src/App.tsx). [Mortgage calculations](src/domain/mortgage.ts) use integer cents and basis points. The [sales table](src/data/boston.ts) contains all 753 sales in aggregate, with the reporting period and source. [Scenario calculations](src/domain/explore.ts) feed both the [list](src/ResultsList.tsx) and the [Boston map](src/map/BostonMap.tsx).
 
-The production build is static. It loads the map engine separately and serves the [local map files](public/geo/) from the same origin. Changing a rate or budget updates the existing map without fetching data or recreating the canvas. [Map preparation](scripts/geo/README.md) is optional and separate from the frontend build.
+### Map loading and performance
+
+The opening [SVG map](src/map/OverviewMap.tsx) draws from two [local GeoJSON files](public/geo/). Visitors can compare rates, select neighborhoods and use the list without downloading MapLibre or starting WebGL. The first pan or zoom loads [MapLibre GL](src/map/useMapLibre.ts) and its styles from the same origin. The SVG responds while they load. Both renderers use the same boundaries, camera limits, colors and payment labels.
+
+Vite fingerprints MapLibre's standalone distribution, which includes the worker. [Size checks](scripts/check-size.mjs) cap gzipped application JS and CSS at 100 kB, geography at 85 kB and deferred MapLibre JS and CSS at 300 kB. [Vercel caching](vercel.json) applies a one-year immutable policy only to fingerprinted files under `/assets/`. Keep unversioned files outside that directory.
+
+To check the request sequence, run `npm run check` and `npm run preview`, then open the browser's Network panel with caching disabled. Reload, compare rates and select a district. Each GeoJSON file should load once. The first zoom should request the MapLibre script and stylesheet. Subsequent edits should reuse the canvas and data. Test with throttling to check the initial drag, pinch and keyboard focus transfer.
+
+[Map preparation](scripts/geo/README.md) is optional and separate from the frontend build.
 
 ## Roadmap
 
