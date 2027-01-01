@@ -161,7 +161,7 @@ export const BostonMap = memo(
         )}
         <svg aria-hidden="true" className={styles.lines}>
           {labels.map(({ id, anchor, x, y }) => (
-            <g key={id}>
+            <g key={id} data-neighborhood={id}>
               <line x1={anchor.x} y1={anchor.y} x2={x} y2={y} />
               <circle cx={anchor.x} cy={anchor.y} r={id === selected ? 3.4 : 2.5} />
             </g>

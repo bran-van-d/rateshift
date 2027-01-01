@@ -269,8 +269,16 @@ export function App() {
           City of Boston sales data · Table 16 <ArrowUpRight size={16} aria-hidden="true" />
         </a>
         <small>
-          Map data from Boston Planning, Boston open space, MassGIS and Census TIGER/Line 2025.
+          Sales from the Mayor’s Office of Housing using Warren Group data. Map data from Boston
+          Planning, Boston Open Space, the Bureau of Geographic Information (MassGIS), Commonwealth
+          of Massachusetts, Executive Office of Technology and Security Services, and the U.S.
+          Census Bureau (TIGER/Line 2025).
         </small>
+        {import.meta.env.PROD && (
+          <a href="/third-party-notices.txt" target="_blank" rel="noreferrer">
+            Third-party notices <ArrowUpRight size={16} aria-hidden="true" />
+          </a>
+        )}
       </dialog>
     </>
   )

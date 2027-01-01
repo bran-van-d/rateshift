@@ -1,6 +1,28 @@
 # RateShift
 
-How much would a change in mortgage rates move your monthly payment? RateShift holds Boston’s historical single-family sale prices fixed so you can try different rates against a budget.
+[**Try RateShift**](https://rateshift-azure.vercel.app/) · [Engineering story](https://bvandyck.com/#rateshift) · [Data sources](docs/data.md)
+
+How many Boston neighborhoods fit the same monthly budget when mortgage rates change? Try **3.25%** against the pinned **7%**. At $4,000 a month for principal and interest, the number of neighborhood medians within budget rises from **4 to 10 out of 14**.
+
+RateShift uses historical single-family sales, a 20% down payment and a 30-year fixed loan. The comparison holds the sale prices constant. Taxes, insurance and association dues are excluded.
+
+[![The RateShift map highlights six additional neighborhoods. The selected Dorchester median costs $1,472.62 less per month at the lower rate.](docs/comparison.png)](https://rateshift-azure.vercel.app/)
+
+## Why the first pan jumped 69 pixels
+
+All six newly affordable medians fit on the opening map. I made that first view an interactive SVG so visitors can adjust rates and choose a neighborhood while MapLibre stays off the network. The first pan or zoom starts loading WebGL.
+
+On a slow connection, one right-arrow press moved the SVG 90 pixels. When MapLibre took over, the map jumped back 69 pixels. The SVG limited the camera center, while MapLibre kept the entire viewport inside its bounds. I [matched the camera constraints](src/map/overview.ts) and [transfer the camera and keyboard focus](src/map/BostonMap.tsx) after the first gesture ends.
+
+| Local mobile benchmark | Eager MapLibre | SVG first |
+| --- | ---: | ---: |
+| Initial transfer | 482 kB | 203 kB |
+| All 14 payment labels visible | 1.68 s | 0.89 s |
+| Total transfer after zoom | 482 kB | 491 kB |
+
+The initial download fell **58%**. Visitors who zoom pay an extra 9 kB, and both renderers need to agree on positioning. These are historical measurements of [the original comparison](https://github.com/bran-van-d/rateshift/compare/afe8c23...40681c6). Medians of three cold Chrome loads per production build at 390 × 844, 4 Mbps, 80 ms latency and 4× CPU throttling. Transfer counts compressed response bodies.
+
+[The browser tests](tests/rateshift.pw.ts) hold the MapLibre response, move the SVG, then release the response. They require the same map point to move less than two CSS pixels across the switch. To reproduce the keyboard case, run the checks below.
 
 ## Run locally
 
@@ -14,6 +36,18 @@ npm run dev
 ```
 
 Open the local URL Vite prints. Use `npm run dev -- --port 5175` to choose a different port.
+
+### Verify the build and browser behavior
+
+```sh
+npm run check
+npx playwright install chromium
+npm run test:browser
+# Run just the original keyboard regression
+npm run test:browser -- --grep "arrow"
+```
+
+The browser suite serves the production build on a local port, with desktop and emulated phone layouts. On a new Linux runner, use `npx playwright install --with-deps chromium` as in [CI](.github/workflows/ci.yml).
 
 ## Compare two rates in Boston
 
@@ -67,7 +101,7 @@ Enter rates from 0% to 12% with up to two decimal places and budgets from $1 to 
 | `npm run check` | Run Biome, Vitest, strict TypeScript, a production build and size checks |
 | `npm run test:watch` | Rerun tests while editing |
 | `npm run format` | Format and apply safe Biome fixes |
-| `npm run check:size` | Check gzip budgets against an existing production build |
+| `npm run check:size` | Check gzip budgets and third-party notices in an existing build |
 | `npm run preview` | Serve the built `dist/` directory |
 
 The React app lives in [src/App.tsx](src/App.tsx). [Mortgage calculations](src/domain/mortgage.ts) use integer cents and basis points. The [sales table](src/data/boston.ts) contains all 753 sales in aggregate, with the reporting period and source. [Scenario calculations](src/domain/explore.ts) feed both the [list](src/ResultsList.tsx) and the [Boston map](src/map/BostonMap.tsx).
@@ -84,7 +118,7 @@ To check the request sequence, run `npm run check` and `npm run preview`, then o
 
 ## Roadmap
 
-See the [V1 plan and acceptance tests](docs/RateShift-V1-Plan.md).
+The [original design plan](docs/RateShift-V1-Plan.md) records early assumptions and alternatives. Current progress is tracked below.
 
 - [x] Calculate the monthly payment and highest fitting rate for Dorchester.
 - [x] Validate Boston’s sales counts and medians. Synchronize the map, list, selection and budget.
@@ -94,7 +128,8 @@ See the [V1 plan and acceptance tests](docs/RateShift-V1-Plan.md).
 
 **V1 uses historical sales only.** Weekly Greater Boston listings through RentCast are a deferred V2 idea. Revisit that decision after V1 is solid. This repository requires no listing service or background jobs.
 
-## Sources
+## Sources and rights
 
-- [City of Boston, Table 16, page 283](https://content.boston.gov/sites/default/files/file/2026/08/2026_CityofBoston_OS.pdf#page=283) — Mayor’s Office of Housing using Warren Group data. The 2025 column ends on December 5.
-- The local map uses simplified [Boston neighborhood boundaries](https://gis.bostonplans.org/hosting/rest/services/Hosted/Boston_Neighborhood_Boundaries/FeatureServer/5), [Boston open space](https://gisportal.boston.gov/arcgis/rest/services/EnvironmentEnergy/OpenData/MapServer/7), [MassGIS municipal boundaries](https://www.mass.gov/info-details/massgis-data-municipalities) and [Census TIGER/Line roads and water](https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.2025.html). It provides geographic context only.
+See [data provenance](docs/data.md) for the source table, map layers and transformations. Vite generates [third-party notices](https://rateshift-azure.vercel.app/third-party-notices.txt) from installed packages at build time.
+
+[Copyright © 2026 Brandon Van Dyck. All rights reserved.](COPYRIGHT.md) Published for portfolio review. Third-party materials retain their own terms.

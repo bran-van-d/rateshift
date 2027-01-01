@@ -1,3 +1,7 @@
+> **Historical design brief** · December 24, 2026
+>
+> This document records the initial design and possible future work. The shipped version uses historical sales, a fixed down payment and an interactive SVG before MapLibre loads. See the [current implementation and tests](../README.md) and [source notes](data.md).
+
 # RateShift | Frontend web app plan
 
 **V1 build plan · Boston, Massachusetts · December 24, 2026**

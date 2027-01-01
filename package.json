@@ -12,10 +12,11 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "lint": "biome check src vite.config.ts scripts/check-size.mjs",
-    "format": "biome check --write src vite.config.ts scripts/check-size.mjs",
+    "lint": "biome check src vite.config.ts scripts/check-size.mjs playwright.config.ts tests",
+    "format": "biome check --write src vite.config.ts scripts/check-size.mjs playwright.config.ts tests",
     "check:size": "node scripts/check-size.mjs",
-    "check": "npm run lint && npm test && npm run build && npm run check:size"
+    "check": "npm run lint && npm test && npm run build && npm run check:size",
+    "test:browser": "playwright test"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "5.3.1",
@@ -26,6 +27,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",
+    "@playwright/test": "1.66.1",
     "@types/node": "24.19.5",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
@@ -33,5 +35,6 @@
     "typescript": "6.0.3",
     "vite": "8.4.6",
     "vitest": "5.1.2"
-  }
+  },
+  "license": "UNLICENSED"
 }
